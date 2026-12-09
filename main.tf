@@ -19,5 +19,15 @@ resource "azurerm_machine_learning_datastore_fileshare" "machine_learning_datast
   service_data_identity   = each.value.service_data_identity
   shared_access_signature = each.value.shared_access_signature != null ? each.value.shared_access_signature : try(data.azurerm_key_vault_secret.shared_access_signature[each.key].value, null)
   tags                    = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
